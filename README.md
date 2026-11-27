@@ -1,5 +1,5 @@
 # Ex06 BMI Calculator
-## Date: 
+## Date: 27.11.26
 
 ## AIM
 To develop a responsive and interactive Body Mass Index (BMI) Calculator using React that allows users to input their height and weight, and calculates their BMI to categorize their health status (e.g., Underweight, Normal, Overweight, Obese).
@@ -64,13 +64,186 @@ Create routing structure with react-router-dom:
 <li>Add styling using CSS or Tailwind.</li>
 
 ## PROGRAM
+App.jsx
+```
 
+import React, { useState } from 'react'
+import { Routes, Route, Link, useNavigate } from 'react-router-dom'
+
+function Home() {
+  return (
+    <div className="page">
+      <h1>BMI Calculator</h1>
+      <Link to="/bmi">
+        <button>Go to Calculator</button>
+      </Link>
+    </div>
+  )
+}
+
+function Calculator() {
+  const [weight, setWeight] = useState('')
+  const [height, setHeight] = useState('')
+  const [error, setError] = useState('')
+  const navigate = useNavigate()
+
+  const calculateBMI = () => {
+    if (weight === '' || height === '') {
+      setError('Please enter both height and weight')
+      return
+    }
+
+    if (Number(weight) <= 0 || Number(height) <= 0) {
+      setError('Please enter valid numbers')
+      return
+    }
+
+    const h = Number(height) / 100
+    const result = Number(weight) / (h * h)
+
+    let category = ''
+
+    if (result < 18.5) category = 'Underweight'
+    else if (result < 25) category = 'Normal weight'
+    else if (result < 30) category = 'Overweight'
+    else category = 'Obesity'
+
+    navigate('/result', {
+      state: {
+        bmi: result.toFixed(2),
+        category: category
+      }
+    })
+  }
+
+  return (
+    <div className="page">
+      <h2>BMI Calculator</h2>
+
+      <input
+        type="number"
+        step="any"
+        placeholder="Weight (kg)"
+        value={weight}
+        onChange={(e) => setWeight(e.target.value)}
+      />
+
+      <input
+        type="number"
+        step="any"
+        placeholder="Height (cm)"
+        value={height}
+        onChange={(e) => setHeight(e.target.value)}
+      />
+
+      {error && <p className="error">{error}</p>}
+
+      <button onClick={calculateBMI}>Calculate</button>
+    </div>
+  )
+}
+
+function Result() {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const result = location.state
+
+  return (
+    <div className="page">
+      <h2>BMI Result</h2>
+
+      {result ? (
+        <div className="result">
+          <p><strong>BMI:</strong> {result.bmi}</p>
+          <p><strong>Category:</strong> {result.category}</p>
+        </div>
+      ) : (
+        <p>Please calculate your BMI first.</p>
+      )}
+
+      <button onClick={() => navigate('/bmi')}>
+        Calculate Again
+      </button>
+    </div>
+  )
+}
+
+import { useLocation } from 'react-router-dom'
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/bmi" element={<Calculator />} />
+      <Route path="/result" element={<Result />} />
+    </Routes>
+  )
+}
+
+export default App
+``` 
+App.css
+```
+
+body {
+  background: linear-gradient(to bottom right, #dfe9f3, #ffffff);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  margin: 0;
+}
+
+.page {
+  text-align: center;
+  margin-top: 60px;
+  padding: 20px;
+}
+
+input {
+  display: block;
+  padding: 12px;
+  margin: 15px auto;
+  width: 220px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 16px;
+  outline: none;
+}
+
+input:focus {
+  border-color: #28a745;
+}
+
+button {
+  padding: 12px 25px;
+  background: #28a745;
+  border: none;
+  color: white;
+  font-size: 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+button:hover {
+  background: #218838;
+}
+
+.result {
+  margin-top: 25px;
+  font-size: 18px;
+  color: #333;
+}
+
+.error {
+  color: red;
+  font-size: 14px;
+}
+```
 
 
 ## OUTPUT
 
-
-
+![alt text](6.1.jpg)
+![alt text](6.2.jpg)
 
 ## RESULT
 The BMI Calculator successfully takes user input for height and weight, performs the BMI calculation in real-time using React state and event handling, and displays the BMI value along with the corresponding health category.
